@@ -1,0 +1,27 @@
+node('built-in')
+{
+    stage('checkout source code')
+    {
+        git branch: 'dev', url: 'https://github.com/Sairamguthula8/taxi-booking-sai.git'
+    }
+
+    stage('build source code')
+    {
+        sh 'mvn package'
+    }
+
+    stage('Deploy to QA')
+    {
+        sh 'scp /var/lib/jenkins/workspace/scriptedpipeline/taxi-booking/target/taxi-booking-1.0.1.war ubuntu@172.31.3.215:/var/lib/tomcat10/webapps/qaenv.war'
+    }
+
+    stage('Test QA')
+    {
+        sh 'curl -I http://172.31.3.215:8080/qaenv/'
+    }
+
+    stage('Deploy to PROD')
+    {
+        sh 'scp /var/lib/jenkins/workspace/scriptedpipeline/taxi-booking/target/taxi-booking-1.0.1.war ubuntu@172.31.4.181:/var/lib/tomcat10/webapps/prodenv.war'
+    }
+}
